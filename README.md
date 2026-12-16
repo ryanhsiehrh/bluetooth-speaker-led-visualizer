@@ -93,11 +93,11 @@ All STL files are in the `enclosure_stl_files/` folder.
 
 ## Firmware Setup
 
-1. Open `firmware/SpeakerCode.ino` in the **Arduino IDE**.
+1. Open `firmware/speaker_code.ino` in the **Arduino IDE**.
 2. Install the required library via Library Manager:
    - `Adafruit NeoPixel` *(I2S, Wi-Fi, NTP time, and TLS client libraries are built into the ESP32 board core)*
 3. Under **Tools**, select **ESP32C3 Dev Module** and set **USB CDC On Boot** to **Enabled**.
-4. Add your Wi-Fi credentials (`ssid`, `password`) and a free [Google AI Studio](https://aistudio.google.com/api-keys) Gemini API key (`apiKey`) near the top of `SpeakerCode.ino`.
+4. Add your Wi-Fi credentials (`ssid`, `password`) and a free [Google AI Studio](https://aistudio.google.com/api-keys) Gemini API key (`apiKey`) near the top of `speaker_code.ino`.
 5. Flash the board over USB-C.
 
 ## Usage
