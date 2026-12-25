@@ -1,3 +1,24 @@
+/*
+ * ===================================================================================
+ * Project:       DIY Bluetooth Speaker with 16x8 LED Visualizer & Voice Q&A
+ * File:          speaker_code.ino
+ * Author:        Ryan Hsieh (github.com/ryanhsiehrh)
+ * Date created:  August 2026 - December 2026
+ * Repo:          github.com/ryanhsiehrh/bluetooth-speaker-led-visualizer
+ * Demo:          https://www.youtube.com/watch?v=kQ7nURNJXHs
+ *
+ * Description:
+ *   Firmware for an ESP32-C3 SuperMini driving a dual 8x8 WS2812B LED matrix
+ *   (128 LEDs), an INMP441 I2S MEMS microphone, and a common-cathode RGB
+ *   battery status LED. Implements a 7-mode non-blocking state machine with
+ *   audio-reactive visualizations, a 24-hour NTP clock (UTC-7), and a
+ *   voice-activated YES/NO/IDK Q&A mode streamed over TLS to the Gemini API.
+ * Board Settings:
+ *   Board:           ESP32C3 Dev Module
+ *   USB CDC On Boot: Enabled
+ * =====================================================================================
+*/
+
 //Used libraries
 #include <Adafruit_NeoPixel.h>
 #include <ESP_I2S.h>
@@ -36,7 +57,7 @@ long last_led_update = 0;
 long last_batt_update = 0;
 
 //Variables for checking time through NTP (network time protocol)
-const char* ssid = "YOUR_WIFI_SSID";
+const char* ssid = "YOUR_SSID";
 const char* password = "YOUR_WIFI_PASSWORD";
 const char* tz_info = "PCT7"; //Vancouver time zone
 // NTP servers used to get the current time from the internet
@@ -65,15 +86,15 @@ const uint8_t DIGITS_3X7[18][7] = {
   {0b110, 0b101, 0b101, 0b101, 0b101, 0b101, 0b110}, // D (index 16)
   {0b101, 0b101, 0b110, 0b100, 0b110, 0b101, 0b101}  // K (index 17)
 };
-const uint8_t DIGIT_X[4] = {0, 4, 9, 13}; //bottom left corner of a digit's x value
+const uint8_t DIGIT_X[4] = {0, 4, 9, 13}; //top left corner of a digit's x value
 uint8_t digits[4];
 uint8_t prev_digits[4] = {255, 255, 255, 255};
 unsigned long last_check = 0;
 
 //Variables for connecting with Gemini AI using apiKEY
-const char* apiKey = "YOUR_APIKEY";
+const char* apiKey = "YOUR_API_KEY";
 
-// Pre-built 44-byte WAV header for 2s of 16kHz, 16-bit mono audio (64,000 bytes)
+// Pre-built 44-byte WAV header for 1.25s of 16kHz, 16-bit mono audio (40,000 bytes)
 const uint8_t WAV_HEADER[44] = {
   'R','I','F','F', 0x64,0x9C,0x00,0x00, 'W','A','V','E', 'f','m','t',' ',
   16,0,0,0, 1,0, 1,0, 0x80,0x3E,0,0, 0x00,0x7D,0,0, 2,0, 16,0,
@@ -342,8 +363,8 @@ void connectWifi() {
   WiFi.setSleep(false); // disable power saving for fast HTTPS uploads
   WiFi.begin(ssid, password);
 
-  //wait until connected
-  while(WiFi.status() != WL_CONNECTED) {
+  //wait until connected or skip after 10 seconds
+  hile (WiFi.status() != WL_CONNECTED && millis() - startAttempt < 10000) {
     delay(200);
   }
 }
@@ -356,7 +377,7 @@ void syncTime() {
 
   //wait until valid time received by ntp server
   time_t now = 0;
-  while(time(&now) < 1796532780) { // 1796532780 is the Unix time for Dec 6, 2026, 9:53pm, time of writing this code
+  while (time(&now) < 1796532780 && millis() - startSync < 5000) {// 1796532780 is the Unix time for Dec 6, 2026, 9:53pm, time of writing this code, skip after 5 seconds
     delay(200);
   }
 }
@@ -568,7 +589,7 @@ void loop() {
   int samplesRead = 0;
 
   //Code for updating mode and battery LED
-  long now = millis();
+  unsigned long now = millis();
 
   checkButton(now);
 
