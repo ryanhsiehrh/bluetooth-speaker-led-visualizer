@@ -46,10 +46,11 @@ Most modules were sourced from AliExpress:
 | Passive Radiator | 1 | Improves low-end response in a sealed box |
 | 12V 3S Li-ion Battery Pack | 1 | Includes built-in BMS |
 | USB-C 3S Boost Charger | 1 | 5V USB-C to 12.6V charging module |
-| 12V to 5V Buck Converter | 1 | 3A step-down regulator for ESP32 & LEDs |
+| 12V to 5V Buck Converter (LM2596) | 1 | 3A step-down regulator for ESP32 & LEDs |
 | Common-Cathode RGB LED | 1 | 4-pin rear battery indicator LED |
-| SPST Switch & Tactile Button | 1 ea | Main power toggle + mode cycle button |
+| SPDT Slide Switch (wired as SPST) & Push Button | 1 ea | Main power toggle + mode cycle button |
 | Resistors | 6 | 4x 330Ω (LED data + R/G/B legs), 1x 100kΩ & 1x 10kΩ (battery divider) |
+| Ceramic Filter Capacitor | 1 | 1 nF (marked 102) low-pass filter across 10 kΩ divider resistor |
 
 ---
 
@@ -71,7 +72,7 @@ Most modules were sourced from AliExpress:
   - `Blue` → `GPIO 2` (via 330Ω resistor)
   - `Common Cathode (-)` → `GND`
 - **Mode Button:** `GPIO 21` (wired to `GND`, uses internal pull-up)
-- **Battery Voltage Sense:** `GPIO 0` (midpoint of 100kΩ to switched 12V and 10kΩ to `GND`)
+- **Battery Voltage Sense:** `GPIO 0` (midpoint of 100 kΩ to switched 12V and 10 kΩ to GND, with a 1 nF ceramic filter capacitor in parallel with the 10 kΩ resistor)
 - **INMP441 Mic:**
   - `VDD` → `3V3`
   - `GND` & `L/R` → `GND`
